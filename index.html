@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <title>اختبار الأنماط العددية - تفاعلي</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      direction: rtl;
+      background: #f4f8fc;
+      padding: 20px;
+      color: #222;
+      line-height: 1.6;
+    }
+    .container { max-width: 820px; margin: auto; }
+    .question-box {
+      background: #fff;
+      padding: 18px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 2px solid #2196f3;
+    }
+    h2 { margin: 6px 0 10px; }
+    .progress { color:#444; margin-bottom:8px; }
+    .explain { background:#eef7ff; padding:10px; border-radius:6px; margin-top:8px; }
+    .options { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+    .btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #bbb;
+      background: #e3f2fd;
+      cursor: pointer;
+      text-align: right;
+      font-size: 16px;
+    }
+    .btn:hover { background:#d0e9ff; }
+    .btn:disabled { opacity:0.6; cursor:not-allowed; }
+    .btn.correct { background: #c8e6c9; border-color:#388e3c; }
+    .btn.wrong   { background: #ffcdd2; border-color:#d32f2f; }
+    .feedback { margin-top:12px; font-weight:bold; min-height:22px; }
+    #result { margin-top:18px; font-size:18px; font-weight:700; }
+    .small { font-size:13px; color:#555; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📘 اختبار الأنماط العددية (من كتاب الرياضيات)</h2>
+    <p class="small">اقرأ الشرح ثم اختر الإجابة الصحيحة. إذا أخطأت، تعطّل الإجابة الخاطئة وتعطى فرصة ثانية.</p>
+
+    <div id="quiz"></div>
+    <div id="result"></div>
+  </div>
+
+<script>
+const questions = [
+  {
+    q:"السؤال 1: لدينا الأعداد: 10، 20، 30 … ما النمط هنا؟",
+    explain:"انظر إلى الفرق بين كل عدد والذي يليه. 20 − 10 = 10 و 30 − 20 = 10. إذًا كل مرة نضيف 10.",
+    options:["يزيد 5","يزيد 10","ينقص 5"],
+    a:"يزيد 10"
+  },
+  {
+    q:"السؤال 2: أكمل النمط: 10، 20، 30، … ؟",
+    explain:"لنكرر: كل مرة نضيف 10، لذلك بعد 30 نضيف 10 لنحصل على:",
+    options:["35","40","50"],
+    a:"40"
+  },
+  {
+    q:"السؤال 3: أكمل: 40، 60، 80 … ؟",
+    explain:"انظر إلى الفروق: 60−40 = 20، 80−60 = 20. نضيف 20 كل مرة.",
+    options:["90","100","120"],
+    a:"100"
+  },
+  {
+    q:"السؤال 4: أكمل: 15، 25، 35 … ؟",
+    explain:"كل مرة نضيف 10 (25−15 = 10). بعد 35 نضيف 10.",
+    options:["40","45","50"],
+    a:"45"
+  },
+  {
+    q:"السؤال 5: أكمل: 5، 10، 15، 20 … ؟",
+    explain:"نلاحظ زيادة بمقدار 5 في كل خطوة. بعد 20 نضيف 5.",
+    options:["22","25","30"],
+    a:"25"
+  },
+  {
+    q:"السؤال 6: أكمل: 2، 4، 6، 8 … ؟",
+    explain:"الزيادة هنا هي 2 في كل مرة.",
+    options:["9","10","12"],
+    a:"10"
+  },
+  {
+    q:"السؤال 7: أكمل: 100، 90، 80 … ؟",
+    explain:"النمط هنا يتناقص بمقدار 10: 90 = 100−10, 80 = 90−10.",
+    options:["60","70","75"],
+    a:"70"
+  },
+  {
+    q:"السؤال 8: أكمل: 3، 6، 9، 12 … ؟",
+    explain:"كل مرة نضيف 3. بعد 12 نضيف 3 ونحصل على:",
+    options:["14","15","18"],
+    a:"15"
+  },
+  {
+    q:"السؤال 9: أكمل: 20، 18، 16 … ؟",
+    explain:"النمط ينقص بمقدار 2 في كل مرة (18 = 20−2).",
+    options:["14","15","12"],
+    a:"14"
+  },
+  {
+    q:"السؤال 10: أكمل: 7، 14، 21 … ؟",
+    explain:"نلاحظ إضافة 7 كل مرّة (14 = 7×2). بعد 21 نضيف 7.",
+    options:["25","27","28"],
+    a:"28"
+  },
+  {
+    q:"السؤال 11: أكمل: 50، 60، 70، 80 … ؟",
+    explain:"تزداد الأعداد هنا بمقدار 10 كل مرة.",
+    options:["85","90","100"],
+    a:"90"
+  },
+  {
+    q:"السؤال 12: أكمل: 5، 10، 20 … ؟",
+    explain:"انظر: 10 = 5×2، 20 = 10×2. النمط يضاعف العدد في كل مرة.",
+    options:["30","35","40"],
+    a:"40"
+  },
+  {
+    q:"السؤال 13: أكمل: 2، 4، 8، 16 … ؟",
+    explain:"كل مرة نضرب في 2، بعد 16 نضرب في 2 لنحصل على:",
+    options:["24","30","32"],
+    a:"32"
+  },
+  {
+    q:"السؤال 14: أكمل: 1، 4، 9، 16 … ؟",
+    explain:"هذه أعداد المربعات: 1²=1، 2²=4، 3²=9، 4²=16 → العدد التالي هو 5² = 25.",
+    options:["20","25","30"],
+    a:"25"
+  },
+  {
+    q:"السؤال 15: أكمل: 11، 22، 33، 44 … ؟",
+    explain:"كل مرة نزيد 11. بعد 44 نضيف 11.",
+    options:["55","66","77"],
+    a:"55"
+  }
+];
+
+let current = 0;
+let wrongAttempts = 0;
+let correctCount = 0;
+
+function loadQuestion() {
+  const container = document.getElementById('quiz');
+  container.innerHTML = ''; // نظف الحاوية
+  if (current >= questions.length) {
+    showResult();
+    return;
+  }
+
+  const qObj = questions[current];
+
+  // صندوق السؤال
+  const box = document.createElement('div');
+  box.className = 'question-box';
+
+  // تقدم (مثال: السؤال 3 من 15)
+  const progress = document.createElement('div');
+  progress.className = 'progress';
+  progress.textContent = `السؤال ${current+1} من ${questions.length}`;
+  box.appendChild(progress);
+
+  // نص السؤال
+  const p = document.createElement('p');
+  p.innerHTML = `<strong>${qObj.q}</strong>`;
+  box.appendChild(p);
+
+  // الشرح المبسط
+  const explain = document.createElement('div');
+  explain.className = 'explain';
+  explain.textContent = qObj.explain;
+  box.appendChild(explain);
+
+  // خيارات الاختيار
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'options';
+  box.appendChild(optsDiv);
+
+  const feedback = document.createElement('div');
+  feedback.className = 'feedback';
+  box.appendChild(feedback);
+
+  // انشئ زر لكل خيار وبرمج حدث النقر
+  qObj.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.type = 'button';
+    btn.textContent = opt;
+    btn.addEventListener('click', function() {
+      handleChoice(opt, btn, feedback);
+    });
+    optsDiv.appendChild(btn);
+  });
+
+  container.appendChild(box);
+}
+
+function handleChoice(choice, btnElement, feedbackEl) {
+  // اذا الخيار صحيح
+  const correctAnswer = questions[current].a;
+  if (choice === correctAnswer) {
+    // زيادة عدد الاجابات الصحيحة
+    correctCount++;
+    // اظهار صح واضافة ستايل
+    btnElement.classList.add('correct');
+    feedbackEl.style.color = 'green';
+    feedbackEl.textContent = '✔️ أحسنت، إجابة صحيحة!';
+    // منع باقي الأزرار من الضغط
+    Array.from(btnElement.parentElement.children).forEach(b => b.disabled = true);
+    // انتقل للسؤال التالي بعد تأخير بسيط
+    setTimeout(() => {
+      current++;
+      loadQuestion();
+    }, 900);
+  } else {
+    // إجابة خاطئة
+    wrongAttempts++;
+    // تعليم الزر كخطاء وتعطيله حتى لا يكرر الطفل نفس الخطأ ويزيد العدّ خطأً مراراً
+    btnElement.classList.add('wrong');
+    btnElement.disabled = true;
+    feedbackEl.style.color = 'red';
+    feedbackEl.textContent = '❌ خطأ، جرّب مرة أخرى. (الخيار تم تعطيله)';
+    // لا ننهي السؤال — الطفل يستطيع اختيار خيار آخر صحيح
+  }
+}
+
+function showResult() {
+  const result = document.getElementById('result');
+  result.innerHTML = '';
+  const div = document.createElement('div');
+
+  // نص النتيجة الأساسية
+  div.innerHTML = `
+    🎉 انتهى الاختبار!<br>
+    إجابات صحيحة: <strong>${correctCount} / ${questions.length}</strong><br>
+    عدد المحاولات الخاطئة (الضغطات الخاطئة): <strong>${wrongAttempts}</strong>
+  `;
+
+  // تقييم مبسّط
+  let evalText = '';
+  if (wrongAttempts === 0) evalText = 'ممتاز جدًا — لم ترتكب أي محاولة خاطئة 👏';
+  else if (wrongAttempts <= 3) evalText = 'جيد جدًا — أداء قوي 👍';
+  else if (wrongAttempts <= 7) evalText = 'جيد — يمكن مراجعة بعض النقاط ✅';
+  else evalText = 'يحتاج مراجعة — ننصح بالمراجعة والتمرين أكثر 🔁';
+
+  const evalDiv = document.createElement('div');
+  evalDiv.style.marginTop = '12px';
+  evalDiv.style.fontWeight = '700';
+  evalDiv.textContent = evalText;
+
+  result.appendChild(div);
+  result.appendChild(evalDiv);
+
+  // زر إعادة المحاولة
+  const replay = document.createElement('button');
+  replay.className = 'btn';
+  replay.textContent = 'إعادة الاختبار';
+  replay.style.marginTop = '12px';
+  replay.addEventListener('click', () => {
+    current = 0;
+    wrongAttempts = 0;
+    correctCount = 0;
+    document.getElementById('result').innerHTML = '';
+    loadQuestion();
+  });
+  result.appendChild(replay);
+}
+
+// ابدأ التحميل
+loadQuestion();
+</script>
+</body>
+</html>
